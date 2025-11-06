@@ -16,7 +16,7 @@ namespace nargparse{
             int size = 0;
             int* values_int;
             float* values_float;
-            char* values_char;
+            char** values_char;
         };
 
         enum class ArgumentType {
@@ -52,7 +52,7 @@ namespace nargparse{
         const char* name;
         
         structures::Argument* args;
-        int capacity = 0;
+        int capacity = 1;
         int size = 0;
         int required_args_num = 0;
         
