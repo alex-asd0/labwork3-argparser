@@ -4,7 +4,7 @@
 
 namespace nargparse{
     enum ArgumentsCount{
-        kNargOnePositional = 1,
+        // kNargOnePositional = 1,
         kNargsZeroOrMore,
         kNargsOneOrMore,
         kNargsRequired,
@@ -27,7 +27,7 @@ namespace nargparse{
         };
         struct Argument{
             ArgumentType type;
-            ArgumentsCount arg_count = ArgumentsCount::kNargOnePositional;
+            ArgumentsCount arg_count = ArgumentsCount::kNargsRequired;
 
             bool written = false;
 
@@ -70,13 +70,13 @@ namespace nargparse{
 
     void AddArgument(
         ArgumentParser& parser, const char* short_name, const char* full_name,
-        int* value, const char* name=nullptr, ArgumentsCount arg_count=kNargOnePositional, 
+        int* value, const char* name=nullptr, ArgumentsCount arg_count=kNargsRequired, 
         bool (*validate)(const int&)=nullptr, const char* description=nullptr
     );
 
     void AddArgument(
         ArgumentParser& parser, const char* short_name, const char* full_name,
-        float* value, const char* name=nullptr, ArgumentsCount arg_count=kNargOnePositional,
+        float* value, const char* name=nullptr, ArgumentsCount arg_count=kNargsRequired,
         bool (*validate)(const float&)=nullptr, const char* description=nullptr
     );
 
@@ -89,19 +89,19 @@ namespace nargparse{
 
     void AddArgument(
         ArgumentParser& parser, int* value, const char* name,
-        ArgumentsCount arg_count=kNargsOneOrMore, 
+        ArgumentsCount arg_count=kNargsRequired, 
         bool (*condition)(const int&)=nullptr, const char* verbose_name=nullptr
     );
 
      void AddArgument(
         ArgumentParser& parser, float* value, const char* name,
-        ArgumentsCount arg_count=kNargsOneOrMore, 
+        ArgumentsCount arg_count=kNargsRequired, 
         bool (*condition)(const float&)=nullptr, const char* verbose_name=nullptr
     );
 
     void AddArgument(
         ArgumentParser& parser, char (*value)[], const char* name,
-        ArgumentsCount arg_count=kNargsOneOrMore, 
+        ArgumentsCount arg_count=kNargsRequired, 
         bool (*condition)(const char* const&)=nullptr, const char* verbose_name=nullptr
     );
 
