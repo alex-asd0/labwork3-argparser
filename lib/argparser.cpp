@@ -425,6 +425,81 @@ int FindEqualInArgv(const char* s) {
     return -1;
 }
 
+bool CommonValidate(nargparse::argument::Argument& arg, const void* val) {
+    namespace argum = nargparse::argument;
+    switch (arg.type){
+        case argum::ArgumentType::kInt:
+            return !(arg.validate_int && !arg.validate_int(*static_cast<const int*>(val)));
+        case argum::ArgumentType::kFloat:
+            return !(arg.validate_float && !arg.validate_float(*static_cast<const float*>(val)));
+        case argum::ArgumentType::kChars:
+            return !(arg.validate_char && !arg.validate_char(*static_cast<const char* const*>(val)));
+    }
+    return false;
+}
+
+void* ConvertStrToInt(const char* s) {
+    int* converted = new int;
+    *converted = atoi(s);
+    return converted;
+}
+
+void* ConvertStrToFloat(const char* s) {
+    float* converted = new float;
+    *converted = atof(s);
+    return converted;
+}
+
+void* ConvertStrToStr(const char* s) {
+    char* converted = new char[std::strlen(s)];
+    return converted;
+}
+
+void FreeVal(nargparse::argument::Argument& arg, void* val) {
+     namespace argum = nargparse::argument;
+    switch (arg.type) {
+        case argum::ArgumentType::kInt:
+            delete static_cast<int*>(val);
+            break;
+        case argum::ArgumentType::kFloat:
+            delete static_cast<float*>(val);
+            break;
+        case argum::ArgumentType::kChars:
+            delete static_cast<char*>(val);
+            break;
+    }
+}
+bool ReadValue(nargparse::ArgumentParser& parser, nargparse::argument::Argument& arg,
+bool (*check_type)(const char*), void* (*convert)(const char*), 
+const char* char_val, bool& code
+) {
+    if (check_type && !check_type(char_val)) {
+        return false;
+    }
+    void* val = convert(char_val);
+    if (!CommonValidate(arg, val)) {
+        code = false;
+        return false;
+    }
+    if (arg.values.size == 0) {
+        namespace argum = nargparse::argument;
+        switch (arg.type) {
+            case argum::ArgumentType::kInt:
+                *arg.value_int = *static_cast<int*>(val);
+                break;
+            case argum::ArgumentType::kFloat:
+                *arg.value_float = *static_cast<float*>(val);
+                break;
+            case argum::ArgumentType::kChars:
+                std::strcpy(*arg.value_chars, static_cast<char*>(val));
+                break;
+        }
+    }
+    arg_values::AddValueToArg(parser, arg, val);
+    FreeVal(arg, val);
+    return true;
+}
+
 bool ReadValueToArg(nargparse::ArgumentParser& parser,
     nargparse::argument::Argument& arg, const char* char_val, bool& code) {
     namespace argum = nargparse::argument;
