@@ -1,5 +1,5 @@
 #include "argparser.h"
-#include "help.cpp"
+#include "help.h"
 
 #include <cstring>
 #include <iostream>
