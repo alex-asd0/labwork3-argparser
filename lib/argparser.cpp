@@ -606,10 +606,7 @@ bool nargparse::GetRepeated(
 
 void nargparse::FreeParser(ArgumentParser& parser) {
     for (int i = 0; i < parser.size; ++i) {
-        argument::Argument& arg = parser.args[i];
-        if (arg_status::IsManyValues(arg)) {
-            arg_values::FreeArgValues(arg);
-        }
+        arg_values::FreeArgValues(parser.args[i]);
     }
     delete[] parser.args;
 }
