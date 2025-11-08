@@ -477,9 +477,9 @@ bool ReadValueToArg(nargparse::ArgumentParser& parser,
         arg_values::AddValueToArg(parser, arg, val);
     }
     
-    // if (!arg_status::IsManyValues(arg)) {
-    //     return false;
-    // }
+    if (!arg_status::IsManyValues(arg)) {
+        return false;
+    }
     return true;
 }
 
@@ -522,24 +522,17 @@ bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, const char** 
             continue;
         }
         
-        if (arg_status::IsManyValues(arg)) {
             bool code = true;
             while (i + 1 < argc && ReadValueToArg(parser, arg, argv[i + 1], code)) {
                 i++;
             }
-            if (!code) {
+            if (!code || !arg.written) {
                 return false;
             }
-            
-            arg.written = true;
-        }
+                    
         if (!arg_status::IsManyValues(arg)) {
             i++;
-            if (i >= argc || arg.written) {
-                return false;
-            }
-            bool code = true;
-            if (!ReadValueToArg(parser, arg, argv[i], code)) {
+            if (i >= argc) {
                 return false;
             }
         }
@@ -550,6 +543,7 @@ bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, const char** 
             return false;
         }
     }
+
     return true;
 }
 
