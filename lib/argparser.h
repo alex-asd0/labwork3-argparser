@@ -4,7 +4,6 @@
 
 namespace nargparse{
     enum ArgumentsCount{
-        // kNargOnePositional = 1,
         kNargsZeroOrMore,
         kNargsOneOrMore,
         kNargsRequired,
@@ -31,15 +30,15 @@ namespace nargparse{
 
             bool written = false;
 
-            const char* name=nullptr; // unique name
-            const char* short_name=nullptr; // command names
-            const char* full_name=nullptr;
-            const char* verbose_name=nullptr;
+            const char* name = nullptr; // unique name
+            const char* short_name = nullptr; // command names
+            const char* full_name = nullptr;
+            const char* verbose_name = nullptr;
 
-            bool* value_bool=nullptr;
-            int* value_int=nullptr;
-            float* value_float=nullptr;
-            char (*value_chars)[]=nullptr;
+            bool* value_bool = nullptr;
+            int* value_int = nullptr;
+            float* value_float = nullptr;
+            char (*value_chars)[] = nullptr;
             MultipleArgumentValues values;
             
             bool (*validate_int)(const int&) = nullptr;
