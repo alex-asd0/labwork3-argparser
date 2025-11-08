@@ -1,8 +1,11 @@
 #pragma once
 
 #include <cinttypes>
+#include <cstddef>
 
 namespace nargparse{
+    const size_t kBaseMaxCharArgLength = 120;
+
     enum ArgumentsCount{
         kNargsZeroOrMore,
         kNargsOneOrMore,
@@ -13,9 +16,9 @@ namespace nargparse{
         struct MultipleArgumentValues{
             int capacity = 1;
             int size = 0;
-            int* values_int;
-            float* values_float;
-            char** values_char;
+            int* ints;
+            float* floats;
+            char** chars;
         };
 
         enum class ArgumentType {
@@ -33,7 +36,7 @@ namespace nargparse{
             const char* name = nullptr; // unique name
             const char* short_name = nullptr; // command names
             const char* full_name = nullptr;
-            const char* verbose_name = nullptr;
+            const char* description = nullptr;
 
             bool* value_bool = nullptr;
             int* value_int = nullptr;
@@ -53,17 +56,18 @@ namespace nargparse{
         structures::Argument* args;
         int capacity = 1;
         int size = 0;
-        int required_args_num = 0;
         
-        int max_char_arg_length;
+        size_t max_char_arg_length;
         char help[500];
     };
 
-    ArgumentParser CreateParser(const char* name, int max_char_arg_length=0);
+    ArgumentParser CreateParser(
+        const char* name, size_t max_char_arg_length=kBaseMaxCharArgLength
+    );
 
     void AddFlag(
         ArgumentParser& parser, const char* short_name, 
-        const char* full_name, bool* flag, const char* verbose_name=nullptr, 
+        const char* full_name, bool* flag, const char* description=nullptr, 
         bool default_value=false
     );
 
@@ -89,19 +93,19 @@ namespace nargparse{
     void AddArgument(
         ArgumentParser& parser, int* value, const char* name,
         ArgumentsCount arg_count=kNargsRequired, 
-        bool (*condition)(const int&)=nullptr, const char* verbose_name=nullptr
+        bool (*validate)(const int&)=nullptr, const char* description=nullptr
     );
 
      void AddArgument(
         ArgumentParser& parser, float* value, const char* name,
         ArgumentsCount arg_count=kNargsRequired, 
-        bool (*condition)(const float&)=nullptr, const char* verbose_name=nullptr
+        bool (*validate)(const float&)=nullptr, const char* description=nullptr
     );
 
     void AddArgument(
         ArgumentParser& parser, char (*value)[], const char* name,
         ArgumentsCount arg_count=kNargsRequired, 
-        bool (*condition)(const char* const&)=nullptr, const char* verbose_name=nullptr
+        bool (*validate)(const char* const&)=nullptr, const char* description=nullptr
     );
 
     void AddHelp(ArgumentParser& parser, char* help=nullptr);

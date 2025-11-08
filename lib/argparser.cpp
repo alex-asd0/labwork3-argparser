@@ -5,7 +5,7 @@
 #include <cstdlib>
 
 nargparse::ArgumentParser nargparse::CreateParser(
-    const char* name, int max_arg_length
+    const char* name, size_t max_arg_length
 ) {
     nargparse::ArgumentParser parser = {
         .name = name,
@@ -52,14 +52,14 @@ void AddArgumentToArray(
     namespace s = nargparse::structures;
     if (IsManyValuesInArgument(parser, parser.size - 1)) {
         if (parser.args[parser.size - 1].type == s::ArgumentType::kInt) {
-            parser.args[parser.size - 1].values.values_int = new int[1];
+            parser.args[parser.size - 1].values.ints = new int[1];
         }
         else if (parser.args[parser.size - 1].type == s::ArgumentType::kFloat) {
-            parser.args[parser.size - 1].values.values_float = new float[1];
+            parser.args[parser.size - 1].values.floats = new float[1];
         }
         else if (parser.args[parser.size - 1].type == s::ArgumentType::kChars) {
-            parser.args[parser.size - 1].values.values_char = new char*[1];
-            parser.args[parser.size - 1].values.values_char[0] = 
+            parser.args[parser.size - 1].values.chars = new char*[1];
+            parser.args[parser.size - 1].values.chars[0] = 
             new char[parser.max_char_arg_length];
         }
     }
@@ -68,7 +68,7 @@ void AddArgumentToArray(
 void nargparse::AddFlag(
     ArgumentParser& parser, 
     const char* short_name, const char* full_name, 
-    bool* flag, const char* verbose_name, bool default_value) {
+    bool* flag, const char* description, bool default_value) {
 
     *flag = default_value;
     AddArgumentToArray(
@@ -78,7 +78,7 @@ void nargparse::AddFlag(
             .arg_count=ArgumentsCount::kNargsOptional,
             .short_name=short_name,
             .full_name=full_name,
-            .verbose_name=verbose_name,
+            .description=description,
             .value_bool=flag,
         }
     );
@@ -97,7 +97,7 @@ void nargparse::AddArgument(
             .name=name,
             .short_name = short_name,
             .full_name = full_name,
-            .verbose_name = description,
+            .description = description,
             .value_int = value,
             .validate_int = validate,
         }
@@ -117,7 +117,7 @@ void nargparse::AddArgument(
             .name=name,
             .short_name = short_name,
             .full_name = full_name,
-            .verbose_name = description,
+            .description = description,
             .value_float = value,
             .validate_float = validate,
         }
@@ -134,10 +134,10 @@ void nargparse::AddArgument(
         nargparse::structures::Argument{
             .type = structures::ArgumentType::kChars,
             .arg_count = arg_count,
-            .name=name,
+            .name = name,
             .short_name = short_name,
             .full_name = full_name,
-            .verbose_name = description,
+            .description = description,
             .value_chars = value,
             .validate_char = validate,
         }
@@ -147,7 +147,7 @@ void nargparse::AddArgument(
 void nargparse::AddArgument(
     ArgumentParser& parser, int* value, 
     const char* name, ArgumentsCount args_count, 
-    bool (*validate)(const int&), const char* verbose_name
+    bool (*validate)(const int&), const char* description
 ) {
     AddArgumentToArray(
         parser,
@@ -155,7 +155,7 @@ void nargparse::AddArgument(
             .type=structures::ArgumentType::kInt,
             .arg_count=args_count,
             .name=name,
-            .verbose_name=verbose_name,
+            .description=description,
             .value_int=value,
             .validate_int=validate,
         }
@@ -165,7 +165,7 @@ void nargparse::AddArgument(
 void nargparse::AddArgument(
     ArgumentParser& parser, float* value, 
     const char* name, ArgumentsCount args_count, 
-    bool (*validate)(const float&), const char* verbose_name
+    bool (*validate)(const float&), const char* description
 ) {
     AddArgumentToArray(
         parser,
@@ -173,7 +173,7 @@ void nargparse::AddArgument(
             .type=structures::ArgumentType::kFloat,
             .arg_count=args_count,
             .name=name,
-            .verbose_name=verbose_name,
+            .description=description,
             .value_float=value,
             .validate_float=validate,
         }
@@ -183,7 +183,7 @@ void nargparse::AddArgument(
 void nargparse::AddArgument(
     ArgumentParser& parser, char (*value)[], 
     const char* name, ArgumentsCount args_count, 
-    bool (*validate)(const char* const&), const char* verbose_name
+    bool (*validate)(const char* const&), const char* description
 ) {
     AddArgumentToArray(
         parser,
@@ -191,7 +191,7 @@ void nargparse::AddArgument(
             .type=structures::ArgumentType::kChars,
             .arg_count=args_count,
             .name=name,
-            .verbose_name=verbose_name,
+            .description=description,
             .value_chars=value,
             .validate_char=validate,
         }
@@ -223,9 +223,9 @@ void nargparse::AddHelp(ArgumentParser& parser, char* help) {
             help_iter += std::strlen(parser.args[i].name);
             parser.help[help_iter++] = ' ';
         }
-        if (parser.args[i].verbose_name) {
-            std::strcpy(&parser.help[help_iter], parser.args[i].verbose_name);
-            help_iter += std::strlen(parser.args[i].verbose_name);
+        if (parser.args[i].description) {
+            std::strcpy(&parser.help[help_iter], parser.args[i].description);
+            help_iter += std::strlen(parser.args[i].description);
         }
         parser.help[help_iter++] = '\n';
     }
@@ -259,16 +259,16 @@ void FreeArgValues(nargparse::structures::Argument& arg) {
     namespace s = nargparse::structures;
     
     if (arg.type == s::ArgumentType::kInt) {
-        delete[] arg.values.values_int;
+        delete[] arg.values.ints;
     }
     else if (arg.type == s::ArgumentType::kFloat) {
-        delete[] arg.values.values_float;
+        delete[] arg.values.floats;
     }
     else if (arg.type == s::ArgumentType::kChars) {
         for (int i = 0; i < arg.values.capacity; ++i) {
-            delete[] arg.values.values_char[i];
+            delete[] arg.values.chars[i];
         }
-        delete[] arg.values.values_char;
+        delete[] arg.values.chars;
     }
 }
 void AllocateMemoryArgValues(nargparse::ArgumentParser& parser,
@@ -281,23 +281,23 @@ void AllocateMemoryArgValues(nargparse::ArgumentParser& parser,
     namespace s = nargparse::structures;
     
     if (arg.type == s::ArgumentType::kInt) {
-        arg.values.values_int = new int[arg.values.capacity];
+        arg.values.ints = new int[arg.values.capacity];
     } else if (arg.type == s::ArgumentType::kFloat) {
-        arg.values.values_float = new float[arg.values.capacity];
+        arg.values.floats = new float[arg.values.capacity];
     } else {
-        arg.values.values_char = new char*[arg.values.capacity];
+        arg.values.chars = new char*[arg.values.capacity];
         for (int i = 0; i < arg.values.capacity; ++i) {
-            arg.values.values_char[i] = new char[parser.max_char_arg_length];
+            arg.values.chars[i] = new char[parser.max_char_arg_length];
         }
     }
 
     for (int i = 0; i < arg.values.size; ++i) {
         if (arg.type == s::ArgumentType::kInt) {
-            arg.values.values_int[i] = static_cast<int*>(values)[i];
+            arg.values.ints[i] = static_cast<int*>(values)[i];
         } else if (arg.type == s::ArgumentType::kFloat) {
-            arg.values.values_float[i] = static_cast<float*>(values)[i];
+            arg.values.floats[i] = static_cast<float*>(values)[i];
         } else {
-            std::strcpy(arg.values.values_char[i], static_cast<char**>(values)[i]);
+            std::strcpy(arg.values.chars[i], static_cast<char**>(values)[i]);
             delete[] static_cast<char**>(values)[i];
         }
     }
@@ -317,17 +317,17 @@ void AddValueToArg(nargparse::ArgumentParser& parser,
     nargparse::structures::Argument& arg, const void* value) {
     namespace s = nargparse::structures;
     if (arg.type == s::ArgumentType::kInt) {
-        AllocateMemoryArgValues(parser, arg, arg.values.values_int);
-        arg.values.values_int[arg.values.size++] = *static_cast<const int*>(value);
+        AllocateMemoryArgValues(parser, arg, arg.values.ints);
+        arg.values.ints[arg.values.size++] = *static_cast<const int*>(value);
     }
     else if (arg.type == s::ArgumentType::kFloat) {
-        AllocateMemoryArgValues(parser, arg, arg.values.values_float);
-        arg.values.values_float[arg.values.size++] = *static_cast<const float*>(value);
+        AllocateMemoryArgValues(parser, arg, arg.values.floats);
+        arg.values.floats[arg.values.size++] = *static_cast<const float*>(value);
     }
     else if (arg.type == s::ArgumentType::kChars) {
-        AllocateMemoryArgValues(parser, arg, arg.values.values_char);
+        AllocateMemoryArgValues(parser, arg, arg.values.chars);
         std::strcpy(
-            arg.values.values_char[arg.values.size++], 
+            arg.values.chars[arg.values.size++], 
             static_cast<const char*>(value)
         );
     }
@@ -613,13 +613,13 @@ bool nargparse::GetRepeated(
         return false;
     }
     if (arg.type == structures::ArgumentType::kInt) {
-        *static_cast<int*>(value) = arg.values.values_int[index];
+        *static_cast<int*>(value) = arg.values.ints[index];
     }
     if (arg.type == structures::ArgumentType::kFloat) {        
-        *static_cast<float*>(value) = arg.values.values_float[index];
+        *static_cast<float*>(value) = arg.values.floats[index];
     }
     if (arg.type == structures::ArgumentType::kChars) {   
-        *static_cast<const char**>(value) = arg.values.values_char[index];
+        *static_cast<const char**>(value) = arg.values.chars[index];
     }
     return true;
 }
