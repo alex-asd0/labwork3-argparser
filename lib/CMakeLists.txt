@@ -1,1 +1,1 @@
-add_library(argparser argparser.cpp)
+add_library(argparser argparser.cpp help.cpp)

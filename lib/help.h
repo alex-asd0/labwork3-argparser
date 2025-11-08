@@ -3,18 +3,18 @@
 #include "argparser.h"
 
 namespace help {
-    static const char* kCharTypeName = "word";
-    static const char* kIntTypeName = "int";
-    static const char* kFloatTypeName = "float";
-    static const char* kFlagTypeName = "flag";
+    constexpr const char* kCharTypeName = "word";
+    constexpr const char* kIntTypeName = "int";
+    constexpr const char* kFloatTypeName = "float";
+    constexpr const char* kFlagTypeName = "flag";
 
-    static const char* kDataDelimeter = " ";
-    static const char* kLineDelimeter = "\n";
+    constexpr const char* kDataDelimeter = " ";
+    constexpr const char* kLineDelimeter = "\n";
 
-    static const char* kOneOrMoreName = "required many values argument";
-    static const char* kRequiredName = "one required argument";
-    static const char* kOptionalName =  "optional argument";
-    static const char* kZeroOrMoreName = "optional many values argument";
+    constexpr const char* kOneOrMoreName = "required many values argument";
+    constexpr const char* kRequiredName = "one required argument";
+    constexpr const char* kOptionalName =  "optional argument";
+    constexpr const char* kZeroOrMoreName = "optional many values argument";
 
     void AddInfo(const char* info, char* help, int& iter);
 
