@@ -440,6 +440,15 @@ int FindEqualInArgv(const char* s) {
 bool IsCharArgument(const char* s) {
     return s[0] == '-';
 }
+
+bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, char** argv) {
+    const char* new_argv[argc];
+    for (int i = 0; i < argc; ++i) {
+        new_argv[i] = argv[i];
+    }
+    return nargparse::Parse(parser, argc, new_argv);
+}
+
 bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, const char** argv) {
     if (argc == 2 && (std::strcmp(argv[1], "--help") == 0)) {
         PrintHelp(parser);

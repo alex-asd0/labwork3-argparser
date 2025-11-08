@@ -110,6 +110,8 @@ namespace nargparse{
 
     bool Parse(ArgumentParser& parser, int argc, const char** argv);
 
+    bool Parse(ArgumentParser& parser, int argc, char** argv);
+
     int GetRepeatedCount(ArgumentParser& parser, const char* name);
 
     bool GetRepeated(ArgumentParser& parser, const char* name, int index, void* value);
