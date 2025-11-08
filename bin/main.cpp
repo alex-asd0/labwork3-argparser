@@ -1,6 +1,8 @@
 #include <iostream>
 #include <lib/argparser.h>
 
+#include <vector>
+
 struct Options {
     bool sum = false;
     bool mult = false;
