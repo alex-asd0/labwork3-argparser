@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include <iostream>
+#include <cstdlib>
 
 nargparse::ArgumentParser nargparse::CreateParser(
     const char* name, int max_arg_length

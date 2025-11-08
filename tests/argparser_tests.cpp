@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <lib/argparser.h>
+#include <cstdlib>
 #include <cstring>
 
 

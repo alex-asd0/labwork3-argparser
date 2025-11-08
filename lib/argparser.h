@@ -45,7 +45,7 @@ namespace nargparse{
             bool (*validate_float)(const float&) = nullptr;
             bool (*validate_char)(const char* const&) = nullptr;
         };
-    }
+    } // namespace structures
 
     struct ArgumentParser {
         const char* name;
@@ -117,4 +117,4 @@ namespace nargparse{
     bool GetRepeated(ArgumentParser& parser, const char* name, int index, void* value);
 
     void FreeParser(ArgumentParser& parser);
-}
+} // namespace nargparse
