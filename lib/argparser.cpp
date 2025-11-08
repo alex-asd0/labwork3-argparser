@@ -1,4 +1,5 @@
 #include "argparser.h"
+#include "help.cpp"
 
 #include <cstring>
 #include <iostream>
@@ -50,19 +51,18 @@ void AddArgumentToArray(
 
     parser.args[parser.size++] = arg;
     namespace argum = nargparse::argument;
-    if (IsManyValuesInArgument(parser, parser.size - 1)) {
-        if (parser.args[parser.size - 1].type == argum::ArgumentType::kInt) {
-            parser.args[parser.size - 1].values.ints = new int[1];
-        }
-        else if (parser.args[parser.size - 1].type == argum::ArgumentType::kFloat) {
-            parser.args[parser.size - 1].values.floats = new float[1];
-        }
-        else if (parser.args[parser.size - 1].type == argum::ArgumentType::kChars) {
-            parser.args[parser.size - 1].values.chars = new char*[1];
-            parser.args[parser.size - 1].values.chars[0] = 
-            new char[parser.max_char_arg_length];
-        }
+    if (parser.args[parser.size - 1].type == argum::ArgumentType::kInt) {
+        parser.args[parser.size - 1].values.ints = new int[1];
     }
+    else if (parser.args[parser.size - 1].type == argum::ArgumentType::kFloat) {
+        parser.args[parser.size - 1].values.floats = new float[1];
+    }
+    else if (parser.args[parser.size - 1].type == argum::ArgumentType::kChars) {
+        parser.args[parser.size - 1].values.chars = new char*[1];
+        parser.args[parser.size - 1].values.chars[0] = 
+        new char[parser.max_char_arg_length];
+    }
+    
 }
 
 void nargparse::AddFlag(
@@ -198,90 +198,6 @@ void nargparse::AddArgument(
     );
 }
 
-namespace help {
-    const char* kCharTypeName = "word";
-    const char* kIntTypeName = "int";
-    const char* kFloatTypeName = "float";
-    const char* kFlagTypeName = "flag";
-
-    const char* kDataDelimeter = " ";
-    const char* kLineDelimeter = "\n";
-
-    const char* kOneOrMoreName = "required many values argument";
-    const char* kRequiredName = "one required argument";
-    const char* kOptionalName =  "optional argument";
-    const char* kZeroOrMoreName = "optional many values argument";
-
-    void AddInfo(const char* info, char* help, int& iter) {
-        std::strcpy(&help[iter], info);
-        iter += std::strlen(info);
-        if (info == kLineDelimeter) {
-            return;
-        }
-        std::strcpy(&help[iter], kDataDelimeter);
-        iter += std::strlen(kDataDelimeter);
-    }
-
-    void AddTypeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
-        namespace argum = nargparse::argument;
-        switch (arg.type){
-            case argum::ArgumentType::kChars:
-                AddInfo(kCharTypeName, help, iter);
-                break;
-            case argum::ArgumentType::kFlag:
-                AddInfo(kFlagTypeName, help, iter);
-                break;
-            case argum::ArgumentType::kFloat:
-                AddInfo(kFloatTypeName, help, iter);
-                break;
-            case argum::ArgumentType::kInt:
-                AddInfo(kIntTypeName, help, iter);
-                break;
-        }
-    }
-
-    void AddValuesModeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
-        switch (arg.values_mode) {
-            case nargparse::ArgumentValuesMode::kNargsOneOrMore:
-                AddInfo(kOneOrMoreName, help, iter);
-                break;
-            case nargparse::ArgumentValuesMode::kNargsOptional:
-                AddInfo(kOptionalName, help, iter);
-                break;
-            case nargparse::ArgumentValuesMode::kNargsRequired:
-                AddInfo(kRequiredName, help, iter);
-                break;
-            case nargparse::ArgumentValuesMode::kNargsZeroOrMore:
-                AddInfo(kZeroOrMoreName, help, iter);
-                break;
-        }
-    }
-
-    void AddNameInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
-        if (arg.short_name) {
-            AddInfo(arg.short_name, help, iter);
-            AddInfo(arg.full_name, help, iter);
-        } 
-        if (arg.name) {
-            AddInfo(arg.name, help, iter);
-        }
-        if (arg.description) {
-            AddInfo(arg.description, help, iter);
-        }
-    }
-
-    void Generate(nargparse::ArgumentParser& parser) {
-        int help_iter = 0;
-        for (int i = 0; i < parser.size; ++i) {
-            nargparse::argument::Argument& arg = parser.args[i];
-            AddNameInfo(arg, parser.help, help_iter);
-            AddTypeInfo(arg, parser.help, help_iter);
-            AddValuesModeInfo(arg, parser.help, help_iter);
-
-            AddInfo(kLineDelimeter, parser.help, help_iter);
-        }
-    }
-} // namespace help
 
 void nargparse::AddHelp(ArgumentParser& parser, char* help) {
     if (help) {
@@ -305,85 +221,87 @@ int GetArgIndexByName(nargparse::ArgumentParser& parser, const char* name) {
     return -1;
 }
 
-void FreeArgValues(nargparse::argument::Argument& arg) {
-    namespace argum = nargparse::argument;
-    
-    if (arg.type == argum::ArgumentType::kInt) {
-        delete[] arg.values.ints;
-    }
-    else if (arg.type == argum::ArgumentType::kFloat) {
-        delete[] arg.values.floats;
-    }
-    else if (arg.type == argum::ArgumentType::kChars) {
-        for (int i = 0; i < arg.values.capacity; ++i) {
-            delete[] arg.values.chars[i];
-        }
-        delete[] arg.values.chars;
-    }
-}
-
-void AllocateMemoryArgValues(nargparse::ArgumentParser& parser,
-    nargparse::argument::Argument& arg, void* values
-) {
-    if (arg.values.size < arg.values.capacity) {
-        return;
-    }
-    arg.values.capacity *= 2;
-    namespace argum = nargparse::argument;
-    
-    if (arg.type == argum::ArgumentType::kInt) {
-        arg.values.ints = new int[arg.values.capacity];
-    } else if (arg.type == argum::ArgumentType::kFloat) {
-        arg.values.floats = new float[arg.values.capacity];
-    } else {
-        arg.values.chars = new char*[arg.values.capacity];
-        for (int i = 0; i < arg.values.capacity; ++i) {
-            arg.values.chars[i] = new char[parser.max_char_arg_length];
-        }
-    }
-
-    for (int i = 0; i < arg.values.size; ++i) {
+namespace arg_values {
+    void FreeArgValues(nargparse::argument::Argument& arg) {
+        namespace argum = nargparse::argument;
+        
         if (arg.type == argum::ArgumentType::kInt) {
-            arg.values.ints[i] = static_cast<int*>(values)[i];
-        } else if (arg.type == argum::ArgumentType::kFloat) {
-            arg.values.floats[i] = static_cast<float*>(values)[i];
-        } else {
-            std::strcpy(arg.values.chars[i], static_cast<char**>(values)[i]);
-            delete[] static_cast<char**>(values)[i];
+            delete[] arg.values.ints;
+        }
+        else if (arg.type == argum::ArgumentType::kFloat) {
+            delete[] arg.values.floats;
+        }
+        else if (arg.type == argum::ArgumentType::kChars) {
+            for (int i = 0; i < arg.values.capacity; ++i) {
+                delete[] arg.values.chars[i];
+            }
+            delete[] arg.values.chars;
         }
     }
-    
-    if (arg.type == argum::ArgumentType::kInt) {
-        delete[] static_cast<int*>(values);
-    }
-    else if (arg.type == argum::ArgumentType::kFloat) {
-        delete[] static_cast<float*>(values);
-    }
-    else if (arg.type == argum::ArgumentType::kChars) {
-        delete[] static_cast<char**>(values);
-    }
-}
 
-void AddValueToArg(nargparse::ArgumentParser& parser,
-    nargparse::argument::Argument& arg, const void* value) {
-    namespace argum = nargparse::argument;
-    if (arg.type == argum::ArgumentType::kInt) {
-        AllocateMemoryArgValues(parser, arg, arg.values.ints);
-        arg.values.ints[arg.values.size++] = *static_cast<const int*>(value);
+    void AllocateMemoryArgValues(nargparse::ArgumentParser& parser,
+        nargparse::argument::Argument& arg, void* values
+    ) {
+        if (arg.values.size < arg.values.capacity) {
+            return;
+        }
+        arg.values.capacity *= 2;
+        namespace argum = nargparse::argument;
+        
+        if (arg.type == argum::ArgumentType::kInt) {
+            arg.values.ints = new int[arg.values.capacity];
+        } else if (arg.type == argum::ArgumentType::kFloat) {
+            arg.values.floats = new float[arg.values.capacity];
+        } else {
+            arg.values.chars = new char*[arg.values.capacity];
+            for (int i = 0; i < arg.values.capacity; ++i) {
+                arg.values.chars[i] = new char[parser.max_char_arg_length];
+            }
+        }
+
+        for (int i = 0; i < arg.values.size; ++i) {
+            if (arg.type == argum::ArgumentType::kInt) {
+                arg.values.ints[i] = static_cast<int*>(values)[i];
+            } else if (arg.type == argum::ArgumentType::kFloat) {
+                arg.values.floats[i] = static_cast<float*>(values)[i];
+            } else {
+                std::strcpy(arg.values.chars[i], static_cast<char**>(values)[i]);
+                delete[] static_cast<char**>(values)[i];
+            }
+        }
+        
+        if (arg.type == argum::ArgumentType::kInt) {
+            delete[] static_cast<int*>(values);
+        }
+        else if (arg.type == argum::ArgumentType::kFloat) {
+            delete[] static_cast<float*>(values);
+        }
+        else if (arg.type == argum::ArgumentType::kChars) {
+            delete[] static_cast<char**>(values);
+        }
     }
-    else if (arg.type == argum::ArgumentType::kFloat) {
-        AllocateMemoryArgValues(parser, arg, arg.values.floats);
-        arg.values.floats[arg.values.size++] = *static_cast<const float*>(value);
+
+    void AddValueToArg(nargparse::ArgumentParser& parser,
+        nargparse::argument::Argument& arg, const void* value) {
+        namespace argum = nargparse::argument;
+        if (arg.type == argum::ArgumentType::kInt) {
+            AllocateMemoryArgValues(parser, arg, arg.values.ints);
+            arg.values.ints[arg.values.size++] = *static_cast<const int*>(value);
+        }
+        else if (arg.type == argum::ArgumentType::kFloat) {
+            AllocateMemoryArgValues(parser, arg, arg.values.floats);
+            arg.values.floats[arg.values.size++] = *static_cast<const float*>(value);
+        }
+        else if (arg.type == argum::ArgumentType::kChars) {
+            AllocateMemoryArgValues(parser, arg, arg.values.chars);
+            std::strcpy(
+                arg.values.chars[arg.values.size++], 
+                static_cast<const char*>(value)
+            );
+        }
+        arg.written = true;
     }
-    else if (arg.type == argum::ArgumentType::kChars) {
-        AllocateMemoryArgValues(parser, arg, arg.values.chars);
-        std::strcpy(
-            arg.values.chars[arg.values.size++], 
-            static_cast<const char*>(value)
-        );
-    }
-    arg.written = true;
-}
+} // namespace arg_values
 
 int FindArgByName(nargparse::ArgumentParser& parser, const char* const name) {
     for (int i = 0; i < parser.size; ++i) {
@@ -396,20 +314,33 @@ int FindArgByName(nargparse::ArgumentParser& parser, const char* const name) {
     return -1;
 }
 
-bool IsManyArgValues(nargparse::argument::Argument& arg) {
-    if (arg.values_mode == nargparse::ArgumentValuesMode::kNargsOneOrMore
-    || arg.values_mode == nargparse::ArgumentValuesMode::kNargsZeroOrMore) {
-        return true;
+
+namespace arg_status{
+    bool IsRequired(nargparse::argument::Argument& arg) {
+        return (arg.values_mode == nargparse::ArgumentValuesMode::kNargsOneOrMore
+        || arg.values_mode == nargparse::ArgumentValuesMode::kNargsRequired);
     }
-    return false;
+
+    bool IsMissed(nargparse::argument::Argument& arg) {
+        return (IsRequired(arg) && !arg.written);
+    }
+    
+    bool IsManyValues(nargparse::argument::Argument& arg) {
+        if (arg.values_mode == nargparse::ArgumentValuesMode::kNargsOneOrMore
+        || arg.values_mode == nargparse::ArgumentValuesMode::kNargsZeroOrMore) {
+            return true;
+        }
+        return false;
 }
+} // namespace arg_status
+
 
 int FindNextPositionalArg(nargparse::ArgumentParser& parser, int current_pos_arg) {
     if (current_pos_arg == 0) {
         current_pos_arg = -1;
     }
     for (int i = current_pos_arg + 1; i < parser.size; ++i) {
-        if (!IsManyArgValues(parser.args[i]) && parser.args[i].written) {
+        if (!arg_status::IsManyValues(parser.args[i]) && parser.args[i].written) {
             continue;
         }
         if (!parser.args[i].full_name && !parser.args[i].short_name) {
@@ -419,53 +350,58 @@ int FindNextPositionalArg(nargparse::ArgumentParser& parser, int current_pos_arg
     return -1;
 }
 
-int Abs(int n) {
-    if (n < 0) {
-        return -n;
-    }
-    return n;
-}
-
-bool IsInt(const char* s) {
-    for (const char* i = s; *i != '\0'; ++i) {
-        if (('9' - *i > 9 || '9' - *i < 0) && (*i != '-' || i != s)) {
-            return false;
+namespace check_types {
+    int Abs(int n) {
+        if (n < 0) {
+            return -n;
         }
+        return n;
     }
-    return true;
-}
 
-bool IsFloat(const char* s) {
-    bool was_dot = false;
-    for (const char* i = s; *i != '\0'; ++i) {
-        if (Abs('9' - *i) > 9) {
-            if ((was_dot || *i != '.') && (*i != '-' || i != s)) {
+    bool IsInt(const char* s) {
+        for (const char* i = s; *i != '\0'; ++i) {
+            if (Abs('9' - *i) > 9 && (*i != '-' || i != s)) {
                 return false;
             }
-            was_dot = true;
         }
+        return true;
     }
-    return true;
-}
 
-bool IsArgRequired(nargparse::argument::Argument& arg) {
-    return (arg.values_mode == nargparse::ArgumentValuesMode::kNargsOneOrMore
-    || arg.values_mode == nargparse::ArgumentValuesMode::kNargsRequired);
-}
-
-bool IsMissingArg(nargparse::argument::Argument& arg) {
-    return (IsArgRequired(arg) && !arg.written);
-}
-
-bool IsEqualSignSyntax(const char* s) {
-    int equals_number = 0;
-    for (const char* i = s; *i != '\0'; ++i) {
-        if (*i == '=') {
-            equals_number++;
+    bool IsFloat(const char* s) {
+        bool was_dot = false;
+        for (const char* i = s; *i != '\0'; ++i) {
+            if (Abs('9' - *i) > 9) {
+                if ((was_dot || *i != '.') && (*i != '-' || i != s)) {
+                    return false;
+                }
+                was_dot = true;
+            }
         }
+        return true;
     }
-    return equals_number == 1;
-}
+    
+    bool IsEqualSignSyntax(const char* s) {
+        int equals_number = 0;
+        for (const char* i = s; *i != '\0'; ++i) {
+            if (*i == '=') {
+                equals_number++;
+            }
+        }
+        return equals_number == 1;
+    }
+
+    bool IsArgument(const char* s) {
+        return s[0] == '-';
+    }
+
+    bool IsString(const char* s, int max_length, nargparse::argument::Argument& arg) {
+        if (arg_status::IsManyValues(arg)) {
+            return (!IsInt(s) && !IsFloat(s) && !IsArgument(s) 
+        && std::strlen(s) < max_length);
+        }
+        return (!IsInt(s) && !IsFloat(s) && std::strlen(s) < max_length);
+    }
+} // namespace check_types
 
 int FindArgByNameEqualSyntax(nargparse::ArgumentParser& parser, const char* s) {
     for (int i = 0; i < parser.size; ++i) {
@@ -489,8 +425,62 @@ int FindEqualInArgv(const char* s) {
     return -1;
 }
 
-bool IsCharArgument(const char* s) {
-    return s[0] == '-';
+bool ReadValueToArg(nargparse::ArgumentParser& parser,
+    nargparse::argument::Argument& arg, const char* char_val, bool& code) {
+    namespace argum = nargparse::argument;
+
+    if (!arg_status::IsManyValues(arg) && arg.written) {
+        code = false;
+        return false;
+    }
+    if (arg.type == argum::ArgumentType::kInt) {
+        if (!check_types::IsInt(char_val)) {
+            return false;
+        }
+        int val = atoi(char_val);
+        if (arg.validate_int && !arg.validate_int(val)) {
+            code = false;
+            return false;
+        }
+        if (arg.values.size == 0) {
+            *arg.value_int = val;
+        }
+        arg_values::AddValueToArg(parser, arg, &val);
+    }
+    else if (arg.type == argum::ArgumentType::kFloat) {
+        if (!check_types::IsFloat(char_val)) {
+            return false;
+        }
+        float val = atof(char_val);
+        if (arg.validate_float && !arg.validate_float(val)) {
+            code = false;
+            return false;
+        }
+        if (arg.values.size == 0) {
+            *arg.value_float = val;
+        }
+        arg_values::AddValueToArg(parser, arg, &val);
+    }
+    else {
+        if (!check_types::IsString(char_val, parser.max_char_arg_length, arg)) {
+            return false;
+        }
+        const char* val = char_val;
+        if (arg.validate_char && !arg.validate_char(val)) {
+            code = false;
+            return false;
+        }
+        
+        if (arg.values.size == 0) {
+            std::strcpy(*arg.value_chars, val);
+        }
+        arg_values::AddValueToArg(parser, arg, val);
+    }
+    
+    // if (!arg_status::IsManyValues(arg)) {
+    //     return false;
+    // }
+    return true;
 }
 
 bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, char** argv) {
@@ -511,7 +501,7 @@ bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, const char** 
     for (int i = 1; i < argc; ++i) {
         int index = FindArgByName(parser, argv[i]);
 
-        if (IsEqualSignSyntax(argv[i])) {
+        if (check_types::IsEqualSignSyntax(argv[i])) {
             index = FindArgByNameEqualSyntax(parser, argv[i]);
             argv[i] = &(argv[i][FindEqualInArgv(argv[i]) + 1]);
             i--;
@@ -532,87 +522,31 @@ bool nargparse::Parse(nargparse::ArgumentParser& parser, int argc, const char** 
             continue;
         }
         
-        if (IsManyArgValues(arg)) {
-            if (arg.type == argument::ArgumentType::kInt) {
-                while (i + 1 < argc && IsInt(argv[i + 1])) {
-                    int val = atoi(argv[++i]);
-                    if (arg.validate_int && !arg.validate_int(val)) {
-                        return false;
-                    }
-                    if (arg.values.size == 0) {
-                        *arg.value_int = val;
-                    }
-                    AddValueToArg(parser, arg, &val);
-                }
+        if (arg_status::IsManyValues(arg)) {
+            bool code = true;
+            while (i + 1 < argc && ReadValueToArg(parser, arg, argv[i + 1], code)) {
+                i++;
             }
-            else if (arg.type == argument::ArgumentType::kFloat) {
-                while (i + 1 < argc && IsFloat(argv[i + 1])) {
-                    float val = atof(argv[++i]);
-                    if (arg.validate_float && !arg.validate_float(val)) {
-                        return false;
-                    }
-                    if (arg.values.size == 0) {
-                        *arg.value_float = val;
-                    }
-                    AddValueToArg(parser, arg, &val);
-                }
-            } 
-            else {
-                while (i + 1 < argc && !IsInt(argv[i + 1]) && !IsFloat(argv[i + 1])
-                && std::strlen(argv[i + 1]) <= parser.max_char_arg_length
-                && !IsCharArgument(argv[i + 1])) {
-                    const char* val = argv[++i];
-                    if (arg.validate_char && !arg.validate_char(val)) {
-                        return false;
-                    }
-                    if (arg.values.size == 0) {
-                        std::strcpy(*arg.value_chars, val);
-                    }
-                    AddValueToArg(parser, arg, val);
-                }
+            if (!code) {
+                return false;
             }
+            
+            arg.written = true;
         }
-        else {
+        if (!arg_status::IsManyValues(arg)) {
             i++;
             if (i >= argc || arg.written) {
                 return false;
             }
-            if (arg.type == argument::ArgumentType::kInt) {
-                if (!IsInt(argv[i])) {
-                    return false;
-                }
-                int val = atoi(argv[i]);
-                if (arg.validate_int && !arg.validate_int(val)) {
-                    return false;
-                }
-                *arg.value_int = val;
+            bool code = true;
+            if (!ReadValueToArg(parser, arg, argv[i], code)) {
+                return false;
             }
-            else if (arg.type == argument::ArgumentType::kFloat) {
-                if (!IsFloat(argv[i])) {
-                    return false;
-                }
-                float val = atof(argv[i]);
-                if (arg.validate_float && !arg.validate_float(val)) {
-                    return false;
-                }
-                *arg.value_float = val;
-            }
-            else {
-                if (IsInt(argv[i]) || IsFloat(argv[i]) 
-                || std::strlen(argv[i]) >= parser.max_char_arg_length) {
-                    return false;
-                }
-                if (arg.validate_char && !arg.validate_char(argv[i])) {
-                    return false;
-                }
-                std::strcpy(*arg.value_chars, argv[i]);
-            }
-            arg.written = true;
         }
     }
     
     for (int i = 0; i < parser.size; ++i) {
-        if (IsMissingArg(parser.args[i])) {
+        if (arg_status::IsMissed(parser.args[i])) {
             return false;
         }
     }
@@ -657,7 +591,7 @@ bool nargparse::GetRepeated(
         return false;
     }
     argument::Argument& arg = parser.args[arg_index];
-    if (!IsManyArgValues(arg)) {
+    if (!arg_status::IsManyValues(arg)) {
         return false;
     }
     if (index >= arg.values.size) {
@@ -679,8 +613,8 @@ bool nargparse::GetRepeated(
 void nargparse::FreeParser(ArgumentParser& parser) {
     for (int i = 0; i < parser.size; ++i) {
         argument::Argument& arg = parser.args[i];
-        if (IsManyArgValues(arg)) {
-            FreeArgValues(arg);
+        if (arg_status::IsManyValues(arg)) {
+            arg_values::FreeArgValues(arg);
         }
     }
     delete[] parser.args;
