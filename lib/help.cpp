@@ -1,5 +1,7 @@
 #include "help.h"
 
+#include "argparser.h"
+
 #include <cstring>
 
 void help::AddInfo(const char* info, char* help, int& iter) {
