@@ -63,8 +63,8 @@ namespace parsing {
 int FindArgByName(nargparse::ArgumentParser& parser, const char* const name) {
     for (int i = 0; i < parser.size; ++i) {
         nargparse::argument::Argument& arg = parser.args[i];
-        if (arg.short_name && ::strcmp(arg.short_name, name) == 0
-        || arg.full_name && ::strcmp(arg.full_name, name) == 0) {
+        if (arg.short_name && std::strcmp(arg.short_name, name) == 0
+        || arg.full_name && std::strcmp(arg.full_name, name) == 0) {
             return i;
         }
     }

@@ -12,7 +12,7 @@ namespace nargparse {
 
 ArgumentParser CreateParser(const char* name, size_t max_arg_length) {
     ArgumentParser parser = {
-        .name = name,
+        .name = arg_operations::CopyChar(name),
         .args = new argument::Argument[1],
         .capacity = 1,
         .size = 0,
@@ -28,16 +28,15 @@ void AddFlag(
     bool* flag, const char* description, bool default_value) {
 
     *flag = default_value;
+    argument::Argument arg = {
+        .type = argument::ArgumentType::kFlag,
+        .values_mode = ArgumentValuesMode::kNargsOptional,
+        .value_bool = flag,
+    };
     arg_operations::Add(
         parser,
-        argument::Argument{
-            .type=argument::ArgumentType::kFlag,
-            .values_mode=ArgumentValuesMode::kNargsOptional,
-            .short_name=short_name,
-            .full_name=full_name,
-            .description=description,
-            .value_bool=flag,
-        }
+        arg,
+        nullptr, short_name, full_name, description
     );
 }
 
@@ -46,18 +45,16 @@ void AddArgument(
     int* value, const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const int&), const char* description
 ) {
+    argument::Argument arg = {
+        .type = argument::ArgumentType::kInt,
+        .values_mode = values_mode,
+        .value_int = value,
+        .validate_int = validate,
+    };
     arg_operations::Add(
         parser,
-        argument::Argument{
-            .type = argument::ArgumentType::kInt,
-            .values_mode = values_mode,
-            .name=name,
-            .short_name = short_name,
-            .full_name = full_name,
-            .description = description,
-            .value_int = value,
-            .validate_int = validate,
-        }
+        arg,
+        name, short_name, full_name, description
     );
 }
 
@@ -66,18 +63,16 @@ void AddArgument(
     float* value, const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const float&), const char* description
 ) {
+    argument::Argument arg = {
+        .type = argument::ArgumentType::kFloat,
+        .values_mode = values_mode,
+        .value_float = value,
+        .validate_float = validate,
+    };
     arg_operations::Add(
         parser,
-        argument::Argument{
-            .type = argument::ArgumentType::kFloat,
-            .values_mode = values_mode,
-            .name=name,
-            .short_name = short_name,
-            .full_name = full_name,
-            .description = description,
-            .value_float = value,
-            .validate_float = validate,
-        }
+        arg,
+        name, short_name, full_name, description
     );
 }
 
@@ -86,18 +81,16 @@ void AddArgument(
     char (*value)[], const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const char* const&), const char* description
 ) {
+    argument::Argument arg = {
+        .type = argument::ArgumentType::kChars,
+        .values_mode = values_mode,
+        .value_chars = value,
+        .validate_char = validate,
+    };
     arg_operations::Add(
         parser,
-        argument::Argument{
-            .type = argument::ArgumentType::kChars,
-            .values_mode = values_mode,
-            .name = name,
-            .short_name = short_name,
-            .full_name = full_name,
-            .description = description,
-            .value_chars = value,
-            .validate_char = validate,
-        }
+        arg,
+        name, short_name, full_name, description
     );
 }
 
@@ -106,16 +99,16 @@ void AddArgument(
     const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const int&), const char* description
 ) {
+    argument::Argument arg = {
+        .type = argument::ArgumentType::kInt,
+        .values_mode = values_mode,
+        .value_int = value,
+        .validate_int = validate,
+    };
     arg_operations::Add(
         parser,
-        {
-            .type=argument::ArgumentType::kInt,
-            .values_mode=values_mode,
-            .name=name,
-            .description=description,
-            .value_int=value,
-            .validate_int=validate,
-        }
+        arg,
+        name, nullptr, nullptr, description
     );
 }
 
@@ -124,16 +117,16 @@ void AddArgument(
     const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const float&), const char* description
 ) {
+    argument::Argument arg = {
+        .type = argument::ArgumentType::kFloat,
+        .values_mode = values_mode,
+        .value_float = value,
+        .validate_float = validate,
+    };
     arg_operations::Add(
         parser,
-        {
-            .type=argument::ArgumentType::kFloat,
-            .values_mode=values_mode,
-            .name=name,
-            .description=description,
-            .value_float=value,
-            .validate_float=validate,
-        }
+        arg,
+        name, nullptr, nullptr, description
     );
 }
 
@@ -142,16 +135,16 @@ void AddArgument(
     const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const char* const&), const char* description
 ) {
+    argument::Argument arg = {
+        .type=argument::ArgumentType::kChars,
+        .values_mode=values_mode,
+        .value_chars = value,
+        .validate_char = validate,
+    };
     arg_operations::Add(
         parser,
-        {
-            .type=argument::ArgumentType::kChars,
-            .values_mode=values_mode,
-            .name=name,
-            .description=description,
-            .value_chars=value,
-            .validate_char=validate,
-        }
+        arg,
+        name, nullptr, nullptr, description
     );
 }
 
@@ -273,8 +266,9 @@ bool GetRepeated(
 
 
 void FreeParser(ArgumentParser& parser) {
+    delete[] parser.name;
     for (int i = 0; i < parser.size; ++i) {
-        arg_operations::values::Free(parser.args[i]);
+        arg_operations::Free(parser.args[i]);
     }
     delete[] parser.args;
 }

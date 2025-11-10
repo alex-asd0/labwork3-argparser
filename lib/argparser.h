@@ -34,10 +34,10 @@ struct Argument{
 
     bool written = false;
 
-    const char* name = nullptr; // unique name
-    const char* short_name = nullptr; // command names
-    const char* full_name = nullptr;
-    const char* description = nullptr;
+    char* name = nullptr; // unique name
+    char* short_name = nullptr; // command names
+    char* full_name = nullptr;
+    char* description = nullptr;
 
     bool* value_bool = nullptr;
     int* value_int = nullptr;
@@ -52,7 +52,7 @@ struct Argument{
 } // namespace argument
 
 struct ArgumentParser {
-    const char* name;
+    char* name;
     
     argument::Argument* args;
     int capacity = 1;

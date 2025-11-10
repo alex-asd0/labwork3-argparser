@@ -5,10 +5,16 @@
 namespace arg_operations {
 void AllocateMemory(nargparse::ArgumentParser& parser);
 
+char* CopyChar(const char* name);
+
 void Add(
     nargparse::ArgumentParser& parser,
-    const nargparse::argument::Argument& arg
+    nargparse::argument::Argument& arg,
+    const char* name, const char* short_name, 
+    const char* full_name, const char* description
 );
+
+void Free(nargparse::argument::Argument& arg);
 
 namespace status{
 bool IsRequired(nargparse::argument::Argument& arg);
@@ -35,4 +41,4 @@ int GetRepeatedArgumentIndex(
     nargparse::ArgumentParser& parser, const char* name, int index
 );
 } // namespace values
-} // namespace arg
+} // namespace arg_opreations

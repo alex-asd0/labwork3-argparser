@@ -24,11 +24,52 @@ void AllocateMemory(nargparse::ArgumentParser& parser) {
     parser.args = new_args;
 }
 
+char* CopyChar(const char* name) {
+    if (name == nullptr) {
+        return nullptr;
+    }
+    char* copied = new char[std::strlen(name) + 1];
+    std::strcpy(copied, name);
+    return copied;
+}
+
+bool IsUnique(const nargparse::ArgumentParser& parser,
+const nargparse::argument::Argument& arg) {
+    for (int i = 0; i < parser.size; ++i) {
+        nargparse::argument::Argument& arg2 = parser.args[i];
+        if (arg.name && arg2.name && std::strcmp(arg.name, arg2.name) == 0
+        || arg.short_name && arg2.short_name && std::strcmp(arg.short_name, arg2.short_name) == 0
+        || arg.full_name && arg2.full_name && std::strcmp(arg.full_name, arg2.full_name) == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool IsNamed(const nargparse::argument::Argument& arg) {
+    return arg.name || arg.short_name || arg.full_name;
+}
+
 void Add(
     nargparse::ArgumentParser& parser,
-    const nargparse::argument::Argument& arg
+    nargparse::argument::Argument& arg,
+    const char* name, const char* short_name, 
+    const char* full_name, const char* description
 ) {
+    arg.name = CopyChar(name);
+    arg.short_name = CopyChar(short_name);
+    arg.full_name = CopyChar(full_name);
+    arg.description = CopyChar(description);
+
+    if (!IsNamed(arg)) {
+        throw "no name for argument\n";
+    }
+    
+    if (!IsUnique(parser, arg)) {
+        throw "not unique name for argument\n";
+    }
     arg_operations::AllocateMemory(parser);
+
 
     parser.args[parser.size++] = arg;
     namespace argum = nargparse::argument;
@@ -43,6 +84,22 @@ void Add(
         parser.args[parser.size - 1].values.chars[0] = 
         new char[parser.max_char_arg_length];
     }
+}
+
+void Free(nargparse::argument::Argument& arg) {
+    if (arg.name) {
+        delete[] arg.name;
+    }
+    if (arg.short_name) {
+        delete[] arg.short_name;
+    }
+    if (arg.full_name) {
+        delete[] arg.full_name;
+    }
+    if (arg.description) {
+        delete[] arg.description;
+    }
+    values::Free(arg);
 }
 
 namespace status{
