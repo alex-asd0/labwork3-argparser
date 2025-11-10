@@ -59,7 +59,7 @@ struct ArgumentParser {
     int size = 0;
     
     size_t max_char_arg_length;
-    char* help = nullptr;
+    char help[500];
 };
 
 ArgumentParser CreateParser(
