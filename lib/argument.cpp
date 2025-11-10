@@ -1,10 +1,51 @@
-#include "argument.hpp"
+#include "argument.h"
 
 #include "argparser.h"
 
 #include <cstring>
 
-namespace arg_status{
+namespace arg {
+
+void AllocateMemory(nargparse::ArgumentParser& parser) {
+    if (parser.size < parser.capacity) {
+        return;
+    }
+
+    namespace argum = nargparse::argument;
+    argum::Argument* args = parser.args;
+
+    parser.capacity *= 2;
+    argum::Argument* new_args = new argum::Argument[parser.capacity];
+
+    for (int i = 0; i < parser.size; ++i) {
+        new_args[i] = args[i];
+    }
+    delete[] args;
+    parser.args = new_args;
+}
+
+void Add(
+    nargparse::ArgumentParser& parser,
+    const nargparse::argument::Argument& arg
+) {
+    arg::AllocateMemory(parser);
+
+    parser.args[parser.size++] = arg;
+    namespace argum = nargparse::argument;
+    if (parser.args[parser.size - 1].type == argum::ArgumentType::kInt) {
+        parser.args[parser.size - 1].values.ints = new int[1];
+    }
+    else if (parser.args[parser.size - 1].type == argum::ArgumentType::kFloat) {
+        parser.args[parser.size - 1].values.floats = new float[1];
+    }
+    else if (parser.args[parser.size - 1].type == argum::ArgumentType::kChars) {
+        parser.args[parser.size - 1].values.chars = new char*[1];
+        parser.args[parser.size - 1].values.chars[0] = 
+        new char[parser.max_char_arg_length];
+    }
+}
+
+namespace status{
 bool IsRequired(nargparse::argument::Argument& arg) {
     return (arg.values_mode == nargparse::ArgumentValuesMode::kNargsOneOrMore
     || arg.values_mode == nargparse::ArgumentValuesMode::kNargsRequired);
@@ -21,10 +62,10 @@ bool IsManyValues(nargparse::argument::Argument& arg) {
     }
     return false;
 }
-} // namespace arg_status
+} // namespace status
 
-namespace arg_values {
-void FreeArgValues(nargparse::argument::Argument& arg) {
+namespace values {
+void Free(nargparse::argument::Argument& arg) {
     namespace argum = nargparse::argument;
     
     if (arg.type == argum::ArgumentType::kInt) {
@@ -41,7 +82,7 @@ void FreeArgValues(nargparse::argument::Argument& arg) {
     }
 }
 
-void AllocateMemoryArgValues(nargparse::ArgumentParser& parser,
+void AllocateMemory(nargparse::ArgumentParser& parser,
     nargparse::argument::Argument& arg, void* values
 ) {
     if (arg.values.size < arg.values.capacity) {
@@ -83,19 +124,19 @@ void AllocateMemoryArgValues(nargparse::ArgumentParser& parser,
     }
 }
 
-void AddValueToArg(nargparse::ArgumentParser& parser,
+void Add(nargparse::ArgumentParser& parser,
     nargparse::argument::Argument& arg, const void* value) {
     namespace argum = nargparse::argument;
     if (arg.type == argum::ArgumentType::kInt) {
-        AllocateMemoryArgValues(parser, arg, arg.values.ints);
+        AllocateMemory(parser, arg, arg.values.ints);
         arg.values.ints[arg.values.size++] = *static_cast<const int*>(value);
     }
     else if (arg.type == argum::ArgumentType::kFloat) {
-        AllocateMemoryArgValues(parser, arg, arg.values.floats);
+        AllocateMemory(parser, arg, arg.values.floats);
         arg.values.floats[arg.values.size++] = *static_cast<const float*>(value);
     }
     else if (arg.type == argum::ArgumentType::kChars) {
-        AllocateMemoryArgValues(parser, arg, arg.values.chars);
+        AllocateMemory(parser, arg, arg.values.chars);
         std::strcpy(
             arg.values.chars[arg.values.size++], 
             static_cast<const char*>(value)
@@ -123,7 +164,7 @@ int GetRepeatedArgumentIndex(
         return -1;
     }
     nargparse::argument::Argument& arg = parser.args[arg_index];
-    if (!arg_status::IsManyValues(arg)) {
+    if (!status::IsManyValues(arg)) {
         return -1;
     }
 
@@ -133,4 +174,5 @@ int GetRepeatedArgumentIndex(
     return arg_index;
 }
 
-} // namespace arg_values
+} // namespace values
+} // namespace arg

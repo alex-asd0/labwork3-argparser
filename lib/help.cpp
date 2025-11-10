@@ -4,7 +4,8 @@
 
 #include <cstring>
 
-void help::AddInfo(const char* info, char* help, int& iter) {
+namespace help {
+void AddInfo(const char* info, char* help, int& iter) {
     std::strcpy(&help[iter], info);
     iter += std::strlen(info);
     if (info == kLineDelimeter) {
@@ -14,7 +15,7 @@ void help::AddInfo(const char* info, char* help, int& iter) {
     iter += std::strlen(kDataDelimeter);
 }
 
-void help::AddTypeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
+void AddTypeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
     namespace argum = nargparse::argument;
     switch (arg.type){
         case argum::ArgumentType::kChars:
@@ -32,7 +33,7 @@ void help::AddTypeInfo(nargparse::argument::Argument& arg, char* help, int& iter
     }
 }
 
-void help::AddValuesModeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
+void AddValuesModeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
     switch (arg.values_mode) {
         case nargparse::ArgumentValuesMode::kNargsOneOrMore:
             AddInfo(kOneOrMoreName, help, iter);
@@ -49,7 +50,7 @@ void help::AddValuesModeInfo(nargparse::argument::Argument& arg, char* help, int
     }
 }
 
-void help::AddNameInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
+void AddNameInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
     if (arg.short_name) {
         AddInfo(arg.short_name, help, iter);
     }
@@ -64,7 +65,7 @@ void help::AddNameInfo(nargparse::argument::Argument& arg, char* help, int& iter
     }
 }
 
-void help::Generate(nargparse::ArgumentParser& parser) {
+void Generate(nargparse::ArgumentParser& parser) {
     int help_iter = 0;
     for (int i = 0; i < parser.size; ++i) {
         nargparse::argument::Argument& arg = parser.args[i];
@@ -75,3 +76,4 @@ void help::Generate(nargparse::ArgumentParser& parser) {
         AddInfo(kLineDelimeter, parser.help, help_iter);
     }
 }
+} // namespace help
