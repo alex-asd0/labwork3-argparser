@@ -41,4 +41,4 @@ int GetRepeatedArgumentIndex(
     nargparse::ArgumentParser& parser, const char* name, int index
 );
 } // namespace values
-} // namespace arg_opreations
+} // namespace arg_operations

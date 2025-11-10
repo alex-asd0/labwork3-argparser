@@ -5,6 +5,8 @@
 #include <cstring>
 
 namespace arg_operations {
+constexpr const char kUnnamedArgumentError[] = "no name for argument";
+constexpr const char kUnuniqueArgumentNameError[] = "not unique name for argument\n";
 
 void AllocateMemory(nargparse::ArgumentParser& parser) {
     if (parser.size < parser.capacity) {
@@ -38,8 +40,12 @@ const nargparse::argument::Argument& arg) {
     for (int i = 0; i < parser.size; ++i) {
         nargparse::argument::Argument& arg2 = parser.args[i];
         if (arg.name && arg2.name && std::strcmp(arg.name, arg2.name) == 0
-        || arg.short_name && arg2.short_name && std::strcmp(arg.short_name, arg2.short_name) == 0
-        || arg.full_name && arg2.full_name && std::strcmp(arg.full_name, arg2.full_name) == 0) {
+
+        || arg.short_name && arg2.short_name 
+        && std::strcmp(arg.short_name, arg2.short_name) == 0
+
+        || arg.full_name && arg2.full_name 
+        && std::strcmp(arg.full_name, arg2.full_name) == 0) {
             return false;
         }
     }
@@ -62,11 +68,11 @@ void Add(
     arg.description = CopyChar(description);
 
     if (!IsNamed(arg)) {
-        throw "no name for argument\n";
+        throw kUnnamedArgumentError;
     }
 
     if (!IsUnique(parser, arg)) {
-        throw "not unique name for argument\n";
+        throw kUnuniqueArgumentNameError;
     }
     arg_operations::AllocateMemory(parser);
 
@@ -88,7 +94,7 @@ void Add(
 
 void Free(nargparse::argument::Argument& arg) {
     delete[] arg.name;
-    
+
     delete[] arg.short_name;
 
     delete[] arg.full_name;
