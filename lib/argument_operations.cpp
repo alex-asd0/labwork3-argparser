@@ -64,7 +64,7 @@ void Add(
     if (!IsNamed(arg)) {
         throw "no name for argument\n";
     }
-    
+
     if (!IsUnique(parser, arg)) {
         throw "not unique name for argument\n";
     }
@@ -87,18 +87,14 @@ void Add(
 }
 
 void Free(nargparse::argument::Argument& arg) {
-    if (arg.name) {
-        delete[] arg.name;
-    }
-    if (arg.short_name) {
-        delete[] arg.short_name;
-    }
-    if (arg.full_name) {
-        delete[] arg.full_name;
-    }
-    if (arg.description) {
-        delete[] arg.description;
-    }
+    delete[] arg.name;
+    
+    delete[] arg.short_name;
+
+    delete[] arg.full_name;
+
+    delete[] arg.description;
+
     values::Free(arg);
 }
 

@@ -1008,4 +1008,5 @@ TEST_F(ArgParserTest, ChangeArgumentsNames) {
     nargparse::ArgumentParser new_parser = nargparse::CreateParser(name);
     std::strcpy(name, "not");
     EXPECT_STREQ(new_parser.name, "name");
+    nargparse::FreeParser(new_parser);
 }
