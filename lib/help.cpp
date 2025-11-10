@@ -13,7 +13,6 @@ void AllocateMemory(char* help, int iter, int& size, const char* info) {
     size *= 2;
     help = new char[size];
     std::strcpy(help, old);
-    delete[] old;
 
     AllocateMemory(help, iter, size, info);
 }
