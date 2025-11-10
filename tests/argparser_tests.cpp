@@ -1001,3 +1001,11 @@ TEST_F(ArgParserTest, CStyleIterationMixed) {
     EXPECT_TRUE(nargparse::GetRepeated(parser, "Servers", 1, &server));
     EXPECT_STREQ(server, "example.com");
 }
+
+TEST_F(ArgParserTest, ChangeArgumentsNames) {
+    char name[5];
+    std::strcpy(name, "name");
+    nargparse::ArgumentParser new_parser = nargparse::CreateParser(name);
+    std::strcpy(name, "not");
+    EXPECT_STREQ(new_parser.name, "name");
+}
