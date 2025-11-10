@@ -1,33 +1,34 @@
 #pragma once
 
 #include "argparser.h"
+#include "struct.h"
 
 namespace arg {
 void AllocateMemory(nargparse::ArgumentParser& parser);
 
 void Add(
     nargparse::ArgumentParser& parser,
-    const nargparse::argument::Argument& arg
+    const arg::Argument& arg
 );
 
 namespace status{
-bool IsRequired(nargparse::argument::Argument& arg);
+bool IsRequired(arg::Argument& arg);
 
-bool IsMissed(nargparse::argument::Argument& arg);
+bool IsMissed(arg::Argument& arg);
 
-bool IsManyValues(nargparse::argument::Argument& arg);
+bool IsManyValues(arg::Argument& arg);
 } // namespace status
 
 
 namespace values {
-void Free(nargparse::argument::Argument& arg);
+void Free(arg::Argument& arg);
 
 void AllocateMemory(nargparse::ArgumentParser& parser,
-    nargparse::argument::Argument& arg, void* values
+    arg::Argument& arg, void* values
 );
 
 void Add(nargparse::ArgumentParser& parser,
-    nargparse::argument::Argument& arg, const void* value);
+    arg::Argument& arg, const void* value);
 
 int GetArgIndexByName(nargparse::ArgumentParser& parser, const char* name);
 

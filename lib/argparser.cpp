@@ -13,7 +13,7 @@ namespace nargparse {
 ArgumentParser CreateParser(const char* name, size_t max_arg_length) {
     ArgumentParser parser = {
         .name = name,
-        .args = new argument::Argument[1],
+        .args = new arg::Argument[1],
         .capacity = 1,
         .size = 0,
         .max_char_arg_length = max_arg_length,
@@ -30,8 +30,8 @@ void AddFlag(
     *flag = default_value;
     arg::Add(
         parser,
-        argument::Argument{
-            .type=argument::ArgumentType::kFlag,
+        arg::Argument{
+            .type=arg::ArgumentType::kFlag,
             .values_mode=ArgumentValuesMode::kNargsOptional,
             .short_name=short_name,
             .full_name=full_name,
@@ -48,8 +48,8 @@ void AddArgument(
 ) {
     arg::Add(
         parser,
-        argument::Argument{
-            .type = argument::ArgumentType::kInt,
+        arg::Argument{
+            .type = arg::ArgumentType::kInt,
             .values_mode = values_mode,
             .name=name,
             .short_name = short_name,
@@ -68,8 +68,8 @@ void AddArgument(
 ) {
     arg::Add(
         parser,
-        argument::Argument{
-            .type = argument::ArgumentType::kFloat,
+        arg::Argument{
+            .type = arg::ArgumentType::kFloat,
             .values_mode = values_mode,
             .name=name,
             .short_name = short_name,
@@ -88,8 +88,8 @@ void AddArgument(
 ) {
     arg::Add(
         parser,
-        argument::Argument{
-            .type = argument::ArgumentType::kChars,
+        arg::Argument{
+            .type = arg::ArgumentType::kChars,
             .values_mode = values_mode,
             .name = name,
             .short_name = short_name,
@@ -109,7 +109,7 @@ void AddArgument(
     arg::Add(
         parser,
         {
-            .type=argument::ArgumentType::kInt,
+            .type=arg::ArgumentType::kInt,
             .values_mode=values_mode,
             .name=name,
             .description=description,
@@ -127,7 +127,7 @@ void AddArgument(
     arg::Add(
         parser,
         {
-            .type=argument::ArgumentType::kFloat,
+            .type=arg::ArgumentType::kFloat,
             .values_mode=values_mode,
             .name=name,
             .description=description,
@@ -145,7 +145,7 @@ void AddArgument(
     arg::Add(
         parser,
         {
-            .type=argument::ArgumentType::kChars,
+            .type=arg::ArgumentType::kChars,
             .values_mode=values_mode,
             .name=name,
             .description=description,
@@ -202,8 +202,8 @@ bool Parse(ArgumentParser& parser, int argc, const char** argv) {
             i--;
         }
 
-        argument::Argument& arg = parser.args[index];
-        if (arg.type == argument::ArgumentType::kFlag) {
+        arg::Argument& arg = parser.args[index];
+        if (arg.type == arg::ArgumentType::kFlag) {
             *arg.value_bool = true;
             continue;
         }
@@ -238,7 +238,7 @@ int GetRepeatedCount(ArgumentParser& parser, const char* name) {
     if (arg_index == -1) {
         return -1;
     }
-    argument::Argument& arg = parser.args[arg_index];
+    arg::Argument& arg = parser.args[arg_index];
     if (!arg::status::IsManyValues(arg)) {
         return -1;
     }
@@ -252,20 +252,20 @@ bool GetRepeated(
     if (arg_index == -1) {
         return false;
     }
-    argument::Argument& arg = parser.args[arg_index];
+    arg::Argument& arg = parser.args[arg_index];
     if (!arg::status::IsManyValues(arg)) {
         return false;
     }
     if (index >= arg.values.size) {
         return false;
     }
-    if (arg.type == argument::ArgumentType::kInt) {
+    if (arg.type == arg::ArgumentType::kInt) {
         *static_cast<int*>(value) = arg.values.ints[index];
     }
-    if (arg.type == argument::ArgumentType::kFloat) {        
+    if (arg.type == arg::ArgumentType::kFloat) {        
         *static_cast<float*>(value) = arg.values.floats[index];
     }
-    if (arg.type == argument::ArgumentType::kChars) {   
+    if (arg.type == arg::ArgumentType::kChars) {   
         *static_cast<const char**>(value) = arg.values.chars[index];
     }
     return true;

@@ -13,7 +13,7 @@ bool IsEqualSignSyntax(const char* s);
 
 bool IsArgument(const char* s);
 
-bool IsString(const char* s, int max_length, nargparse::argument::Argument& arg);
+bool IsString(const char* s, int max_length, arg::Argument& arg);
 } // namespace check_types
 
 namespace parsing {
@@ -26,5 +26,5 @@ int FindArgByNameEqualSyntax(nargparse::ArgumentParser& parser, const char* s);
 int FindEqualInArgv(const char* s);
 
 bool ReadValueToArg(nargparse::ArgumentParser& parser,
-    nargparse::argument::Argument& arg, const char* char_val, bool& code);
+    arg::Argument& arg, const char* char_val, bool& code);
 } // namespace parsing

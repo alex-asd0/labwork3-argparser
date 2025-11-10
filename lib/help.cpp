@@ -1,6 +1,7 @@
 #include "help.h"
 
 #include "argparser.h"
+#include "argument.h"
 
 #include <cstring>
 
@@ -15,25 +16,24 @@ void AddInfo(const char* info, char* help, int& iter) {
     iter += std::strlen(kDataDelimeter);
 }
 
-void AddTypeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
-    namespace argum = nargparse::argument;
+void AddTypeInfo(arg::Argument& arg, char* help, int& iter) {
     switch (arg.type){
-        case argum::ArgumentType::kChars:
+        case arg::ArgumentType::kChars:
             AddInfo(kCharTypeName, help, iter);
             break;
-        case argum::ArgumentType::kFlag:
+        case arg::ArgumentType::kFlag:
             AddInfo(kFlagTypeName, help, iter);
             break;
-        case argum::ArgumentType::kFloat:
+        case arg::ArgumentType::kFloat:
             AddInfo(kFloatTypeName, help, iter);
             break;
-        case argum::ArgumentType::kInt:
+        case arg::ArgumentType::kInt:
             AddInfo(kIntTypeName, help, iter);
             break;
     }
 }
 
-void AddValuesModeInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
+void AddValuesModeInfo(arg::Argument& arg, char* help, int& iter) {
     switch (arg.values_mode) {
         case nargparse::ArgumentValuesMode::kNargsOneOrMore:
             AddInfo(kOneOrMoreName, help, iter);
@@ -50,7 +50,7 @@ void AddValuesModeInfo(nargparse::argument::Argument& arg, char* help, int& iter
     }
 }
 
-void AddNameInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
+void AddNameInfo(arg::Argument& arg, char* help, int& iter) {
     if (arg.short_name) {
         AddInfo(arg.short_name, help, iter);
     }
@@ -68,7 +68,7 @@ void AddNameInfo(nargparse::argument::Argument& arg, char* help, int& iter) {
 void Generate(nargparse::ArgumentParser& parser) {
     int help_iter = 0;
     for (int i = 0; i < parser.size; ++i) {
-        nargparse::argument::Argument& arg = parser.args[i];
+        arg::Argument& arg = parser.args[i];
         AddNameInfo(arg, parser.help, help_iter);
         AddTypeInfo(arg, parser.help, help_iter);
         AddValuesModeInfo(arg, parser.help, help_iter);
