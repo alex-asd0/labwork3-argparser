@@ -5,6 +5,7 @@
 
 namespace nargparse{
 const size_t kBaseMaxCharArgLength = 120;
+const size_t kMaxHelpSize = 500;
 
 enum ArgumentValuesMode{
     kNargsZeroOrMore,
@@ -59,7 +60,7 @@ struct ArgumentParser {
     int size = 0;
     
     size_t max_char_arg_length;
-    char help[500];
+    char help[kMaxHelpSize];
 };
 
 ArgumentParser CreateParser(

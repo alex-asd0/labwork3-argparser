@@ -6,6 +6,9 @@
 
 namespace help {
 void AddInfo(const char* info, char* help, int& iter) {
+    if (iter + std::strlen(info) >= nargparse::kMaxHelpSize) {
+        return;
+    }
     std::strcpy(&help[iter], info);
     iter += std::strlen(info);
     if (info == kLineDelimeter) {
