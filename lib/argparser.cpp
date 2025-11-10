@@ -17,6 +17,7 @@ ArgumentParser CreateParser(const char* name, size_t max_arg_length) {
         .capacity = 1,
         .size = 0,
         .max_char_arg_length = max_arg_length,
+        .help = new char[1]
     };
 
     return parser;
@@ -151,6 +152,7 @@ void AddArgument(
 
 void AddHelp(ArgumentParser& parser, char* help) {
     if (help) {
+        parser.help = new char[std::strlen(help) + 1];
         std::strcpy(parser.help, help);
         return;
     }
@@ -267,6 +269,7 @@ bool GetRepeated(
 
 void FreeParser(ArgumentParser& parser) {
     delete[] parser.name;
+    delete[] parser.help;
     for (int i = 0; i < parser.size; ++i) {
         arg_operations::Free(parser.args[i]);
     }
