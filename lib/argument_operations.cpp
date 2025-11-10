@@ -1,10 +1,10 @@
-#include "argument.h"
+#include "argument_operations.h"
 
 #include "argparser.h"
 
 #include <cstring>
 
-namespace arg {
+namespace arg_operations {
 
 void AllocateMemory(nargparse::ArgumentParser& parser) {
     if (parser.size < parser.capacity) {
@@ -28,7 +28,7 @@ void Add(
     nargparse::ArgumentParser& parser,
     const nargparse::argument::Argument& arg
 ) {
-    arg::AllocateMemory(parser);
+    arg_operations::AllocateMemory(parser);
 
     parser.args[parser.size++] = arg;
     namespace argum = nargparse::argument;
@@ -128,15 +128,15 @@ void Add(nargparse::ArgumentParser& parser,
     nargparse::argument::Argument& arg, const void* value) {
     namespace argum = nargparse::argument;
     if (arg.type == argum::ArgumentType::kInt) {
-        AllocateMemory(parser, arg, arg.values.ints);
+        values::AllocateMemory(parser, arg, arg.values.ints);
         arg.values.ints[arg.values.size++] = *static_cast<const int*>(value);
     }
     else if (arg.type == argum::ArgumentType::kFloat) {
-        AllocateMemory(parser, arg, arg.values.floats);
+        values::AllocateMemory(parser, arg, arg.values.floats);
         arg.values.floats[arg.values.size++] = *static_cast<const float*>(value);
     }
     else if (arg.type == argum::ArgumentType::kChars) {
-        AllocateMemory(parser, arg, arg.values.chars);
+        values::AllocateMemory(parser, arg, arg.values.chars);
         std::strcpy(
             arg.values.chars[arg.values.size++], 
             static_cast<const char*>(value)
@@ -175,4 +175,4 @@ int GetRepeatedArgumentIndex(
 }
 
 } // namespace values
-} // namespace arg
+} // namespace arg_operations

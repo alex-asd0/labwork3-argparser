@@ -1,7 +1,7 @@
 #include "parser.h"
 
 #include "argparser.h"
-#include "argument.h"
+#include "argument_operations.h"
 
 #include <cstring>
 #include <cstdlib>
@@ -51,7 +51,7 @@ bool IsArgument(const char* s) {
 }
 
 bool IsString(const char* s, int max_length, nargparse::argument::Argument& arg) {
-        if (arg::status::IsManyValues(arg)) {
+        if (arg_operations::status::IsManyValues(arg)) {
             return (!IsArgument(s) 
         && std::strlen(s) < max_length);
         }
@@ -73,7 +73,7 @@ int FindArgByName(nargparse::ArgumentParser& parser, const char* const name) {
 
 int FindNextPositionalArg(nargparse::ArgumentParser& parser, int current_pos_arg) {
     for (int i = current_pos_arg + 1; i < parser.size; ++i) {
-        if (!arg::status::IsManyValues(parser.args[i]) && parser.args[i].written) {
+        if (!arg_operations::status::IsManyValues(parser.args[i]) && parser.args[i].written) {
             continue;
         }
         if (!parser.args[i].full_name && !parser.args[i].short_name) {
@@ -112,7 +112,7 @@ bool ReadValueToArg(nargparse::ArgumentParser& parser,
     if (std::strcmp(char_val, "") == 0) {
         return false;
     }
-    if (!arg::status::IsManyValues(arg) && arg.written) {
+    if (!arg_operations::status::IsManyValues(arg) && arg.written) {
         code = false;
         return false;
     }
@@ -128,7 +128,7 @@ bool ReadValueToArg(nargparse::ArgumentParser& parser,
         if (arg.values.size == 0) {
             *arg.value_int = val;
         }
-        arg::values::Add(parser, arg, &val);
+        arg_operations::values::Add(parser, arg, &val);
     }
     else if (arg.type == argum::ArgumentType::kFloat) {
         if (!check_types::IsFloat(char_val)) {
@@ -142,7 +142,7 @@ bool ReadValueToArg(nargparse::ArgumentParser& parser,
         if (arg.values.size == 0) {
             *arg.value_float = val;
         }
-        arg::values::Add(parser, arg, &val);
+        arg_operations::values::Add(parser, arg, &val);
     }
     else {
         if (!check_types::IsString(char_val, parser.max_char_arg_length, arg)) {
@@ -157,10 +157,10 @@ bool ReadValueToArg(nargparse::ArgumentParser& parser,
         if (arg.values.size == 0) {
             std::strcpy(*arg.value_chars, val);
         }
-        arg::values::Add(parser, arg, val);
+        arg_operations::values::Add(parser, arg, val);
     }
     
-    if (!arg::status::IsManyValues(arg)) {
+    if (!arg_operations::status::IsManyValues(arg)) {
         return false;
     }
     return true;

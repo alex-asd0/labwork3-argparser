@@ -2,7 +2,7 @@
 
 #include "argparser.h"
 
-namespace arg {
+namespace arg_operations {
 void AllocateMemory(nargparse::ArgumentParser& parser);
 
 void Add(

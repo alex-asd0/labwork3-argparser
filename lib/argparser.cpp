@@ -1,6 +1,6 @@
 #include "argparser.h"
 
-#include "argument.h"
+#include "argument_operations.h"
 #include "help.h"
 #include "parser.h"
 
@@ -28,7 +28,7 @@ void AddFlag(
     bool* flag, const char* description, bool default_value) {
 
     *flag = default_value;
-    arg::Add(
+    arg_operations::Add(
         parser,
         argument::Argument{
             .type=argument::ArgumentType::kFlag,
@@ -46,7 +46,7 @@ void AddArgument(
     int* value, const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const int&), const char* description
 ) {
-    arg::Add(
+    arg_operations::Add(
         parser,
         argument::Argument{
             .type = argument::ArgumentType::kInt,
@@ -66,7 +66,7 @@ void AddArgument(
     float* value, const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const float&), const char* description
 ) {
-    arg::Add(
+    arg_operations::Add(
         parser,
         argument::Argument{
             .type = argument::ArgumentType::kFloat,
@@ -86,7 +86,7 @@ void AddArgument(
     char (*value)[], const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const char* const&), const char* description
 ) {
-    arg::Add(
+    arg_operations::Add(
         parser,
         argument::Argument{
             .type = argument::ArgumentType::kChars,
@@ -106,7 +106,7 @@ void AddArgument(
     const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const int&), const char* description
 ) {
-    arg::Add(
+    arg_operations::Add(
         parser,
         {
             .type=argument::ArgumentType::kInt,
@@ -124,7 +124,7 @@ void AddArgument(
     const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const float&), const char* description
 ) {
-    arg::Add(
+    arg_operations::Add(
         parser,
         {
             .type=argument::ArgumentType::kFloat,
@@ -142,7 +142,7 @@ void AddArgument(
     const char* name, ArgumentValuesMode values_mode, 
     bool (*validate)(const char* const&), const char* description
 ) {
-    arg::Add(
+    arg_operations::Add(
         parser,
         {
             .type=argument::ArgumentType::kChars,
@@ -215,7 +215,7 @@ bool Parse(ArgumentParser& parser, int argc, const char** argv) {
             return false;
         }
                     
-        if (!arg::status::IsManyValues(arg)) {
+        if (!arg_operations::status::IsManyValues(arg)) {
             i++;
             if (i >= argc) {
                 return false;
@@ -224,7 +224,7 @@ bool Parse(ArgumentParser& parser, int argc, const char** argv) {
     }
     
     for (int i = 0; i < parser.size; ++i) {
-        if (arg::status::IsMissed(parser.args[i])) {
+        if (arg_operations::status::IsMissed(parser.args[i])) {
             return false;
         }
     }
@@ -234,12 +234,12 @@ bool Parse(ArgumentParser& parser, int argc, const char** argv) {
 
 
 int GetRepeatedCount(ArgumentParser& parser, const char* name) {
-    int arg_index = arg::values::GetArgIndexByName(parser, name);
+    int arg_index = arg_operations::values::GetArgIndexByName(parser, name);
     if (arg_index == -1) {
         return -1;
     }
     argument::Argument& arg = parser.args[arg_index];
-    if (!arg::status::IsManyValues(arg)) {
+    if (!arg_operations::status::IsManyValues(arg)) {
         return -1;
     }
     return arg.values.size;
@@ -248,12 +248,12 @@ int GetRepeatedCount(ArgumentParser& parser, const char* name) {
 bool GetRepeated(
     ArgumentParser& parser, const char* name, int index, void* value
 ) {
-    int arg_index = arg::values::GetRepeatedArgumentIndex(parser, name, index);
+    int arg_index = arg_operations::values::GetRepeatedArgumentIndex(parser, name, index);
     if (arg_index == -1) {
         return false;
     }
     argument::Argument& arg = parser.args[arg_index];
-    if (!arg::status::IsManyValues(arg)) {
+    if (!arg_operations::status::IsManyValues(arg)) {
         return false;
     }
     if (index >= arg.values.size) {
@@ -274,7 +274,7 @@ bool GetRepeated(
 
 void FreeParser(ArgumentParser& parser) {
     for (int i = 0; i < parser.size; ++i) {
-        arg::values::Free(parser.args[i]);
+        arg_operations::values::Free(parser.args[i]);
     }
     delete[] parser.args;
 }
