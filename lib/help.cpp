@@ -9,11 +9,11 @@ void AllocateMemory(char* help, int iter, int& size, const char* info) {
     if (iter + std::strlen(info) < size) {
         return;
     }
-    char* old = help;
     size *= 2;
-    help = new char[size];
-    std::strcpy(help, old);
-    delete[] old;
+    char* new_help = new char[size];
+    std::strcpy(new_help, help);
+    delete[] help;
+    help = new_help;
 
     AllocateMemory(help, iter, size, info);
 }
